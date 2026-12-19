@@ -204,3 +204,18 @@ contact.html     redirect page to @Neoro
 GCpfp.jpg / .png  group photo
 mm2.db            data (created on first run)
 ```
+
+## 14. Hosting on Render
+
+The bot starts a small Flask web server next to the bot. `/` shows `contact.html` and `/health` returns `ok`, so Render sees a working web service.
+
+1. Push `bot.py`, `contact.html`, `requirements.txt`, `QR.jpg`, `QR1.jpg` and `GCpfp.jpg` to a private Git repo. Do **not** push `.env`.
+2. On Render create a **Web Service** from the repo.
+   - Build command: `pip install -r requirements.txt`
+   - Start command: `python bot.py`
+   - Health check path: `/health`
+3. Add every key from `.env.example` under **Environment**. Render sets `PORT` by itself.
+
+Two things to know:
+- **Free plan sleeps.** A free web service stops after about 15 minutes without web visits, and the bot stops with it. Use a paid plan, or ping `https://your-app.onrender.com/health` every 5 minutes with a service like UptimeRobot.
+- **Data can be lost.** Render's disk is wiped on every restart or deploy, so `mm2.db` goes with it. Attach a persistent disk (paid), or keep your own copy of the backups the bot posts to the backup channel.
