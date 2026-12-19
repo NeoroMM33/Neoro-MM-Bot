@@ -1,4 +1,4 @@
-import asyncio, glob, html, json, logging, os, re, sqlite3
+import asyncio, glob, html, json, logging, os, re, sqlite3, threading
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import Command, CommandObject
@@ -512,6 +512,20 @@ async def group_msg(m: Message):
         await say(d, box("THANK YOU", "Vouches are posted. This chat is now locked.", "lock", True), keep=True)
         await lock(d, True)
 
+def run_web():
+    """Small web server for Render: / shows contact.html, /health answers the health check."""
+    from flask import Flask, send_file
+    app = Flask(__name__)
+    page = os.path.join(os.path.dirname(os.path.abspath(__file__)), "contact.html")
+    @app.get("/")
+    def home():
+        return send_file(page) if os.path.exists(page) else ("Neoro MM Service", 200)
+    @app.get("/health")
+    @app.get("/healthz")
+    def health(): return "ok", 200
+    logging.getLogger("werkzeug").setLevel(logging.WARNING)
+    app.run(host="0.0.0.0", port=int(env("PORT", "8080")), threaded=True)
+
 async def backups():
     while True:
         await asyncio.sleep(3 * 3600)
@@ -538,6 +552,7 @@ async def main():
         await bot.set_my_commands(home, scope=BotCommandScopeAllPrivateChats())
         await bot.set_my_commands(home, scope=BotCommandScopeDefault())
     except Exception as x: logging.warning("setup: %s", x)
+    threading.Thread(target=run_web, daemon=True).start()
     task = asyncio.create_task(backups())
     await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
 
