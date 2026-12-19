@@ -458,7 +458,7 @@ async def act(c: CallbackQuery):
             except Exception as x: logging.warning("record: %s", x)
         if final == "REFUNDED": return await lock(d, True)
         return await say(d, box("VOUCH TIME", f"{tag(d['buyer'])} {tag(d['seller'])}\nBoth of you, please send this message:\n"
-                                f"<code>Vouch {at()} MM'd{vouch_usd(d)}</code>", "star"), keep=True)
+                                f"<code>Vouch {at()} for MM'd{vouch_usd(d)}</code>", "star"), keep=True)
     await c.answer()
     if st in ("HOLD", "DISPUTE"): await c.message.edit_reply_markup(reply_markup=None)
     await rename(d)
